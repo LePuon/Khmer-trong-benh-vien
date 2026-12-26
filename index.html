@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tiếng Khmer cho bệnh viện</title>
+<meta name="description" content="Tự học tiếng Khmer giao tiếp ở bệnh viện, dùng được khi không có mạng.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#032ea1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Tiếng Khmer">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1130);--ink:light-dark(#111a3f,#eef1ff);--mut:light-dark(#4c5677,#aab3d8);--sf:light-dark(#f0f3fb,#131c47);--sf2:light-dark(#e3e8f7,#1c2760);--ln:light-dark(#d7ddef,#2a3574);--blue:#032ea1;--acc:light-dark(#032ea1,#7b97ff);--red:light-dark(#d4001f,#ff5c74);--ok:light-dark(#0a7a49,#47d494);--okbg:light-dark(#e2f6ec,#0f3a2a);--badbg:light-dark(#fde6ea,#43121d);--A:light-dark(#032ea1,#8aa5ff);--O:light-dark(#b3001a,#ff8094)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.km{font-family:"Kantumruy Pro","Noto Sans Khmer","Khmer OS",sans-serif;line-height:1.9}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em}h2{font-size:clamp(24px,4vw,32px)}h3{font-size:19px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--sf);border-radius:12px;padding:10px 16px;min-height:44px}
+button:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.blue{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+button.ghost{background:transparent}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button[disabled]{opacity:.5;cursor:default}
+select,input[type=search],input[type=text]{min-height:44px;border:1px solid var(--ln);background:var(--bg);border-radius:12px;padding:8px 12px;font-size:16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.top{background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:baseline;gap:10px;font-weight:800;font-size:18px;margin-right:auto}
+.brand .km{font-size:22px;font-weight:600;line-height:1.3}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:transparent;border:0;color:#fff;opacity:.8;border-radius:999px;padding:8px 16px;white-space:nowrap}
+nav button[aria-current=true]{background:#fff;color:var(--blue);opacity:1;font-weight:700}
+.sync{font-size:13px;opacity:.85}
+main{padding-bottom:64px}
+.view[hidden]{display:none}
+.hero{background:var(--blue);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;padding-block:28px 36px;align-items:center}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin-bottom:8px}
+.hero p{color:#dfe6ff;margin:.2em 0 1em;max-width:60ch}
+.lvl{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{width:132px;height:132px;flex:none}
+.ring text{fill:#fff;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.stat{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:24px}.stat span{font-size:13px;color:#dfe6ff}
+.wod{background:#fff;color:#111a3f;border-radius:20px;padding:22px;text-align:center}
+.wod .big{font-size:clamp(48px,9vw,84px);line-height:1.5;color:var(--blue)}
+.wod small{color:#4c5677}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.hero button.ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+section.band{padding:34px 0;border-bottom:1px solid var(--ln)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{background:var(--sf);border-radius:18px;padding:18px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:12px;background:var(--sf2);border-radius:99px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.bar.lo .t i{background:var(--red)}
+.bar em{font-style:normal;text-align:right;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:var(--sf2);border-radius:999px;padding:4px 12px;font-size:14px}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--red)}
+.muted{color:var(--mut)}.small{font-size:14px}
+.stage{margin-bottom:18px}
+.stage h3{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.stage h3 span{font-size:14px;font-weight:500;color:var(--mut)}
+.lrow{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);margin-bottom:6px;background:var(--bg)}
+.lrow .n{font-weight:800;color:var(--acc)}
+.lrow.done .n{color:var(--ok)}
+.lrow.plan{opacity:.65}
+.lrow small{display:block;color:var(--mut)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{border:1px solid var(--ln);border-radius:14px;padding:10px;min-height:118px;font-size:14px;background:var(--bg)}
+.day b{display:block}.day.on{border-color:var(--acc)}.day.today{outline:3px solid var(--red)}
+.day.did{background:var(--okbg)}.day.miss{background:var(--badbg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:6px 12px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.lessonhead{background:var(--blue);color:#fff;padding:24px 0}
+.lessonhead p{color:#dfe6ff;margin:0}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.steps button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;font-size:14px;min-height:38px}
+.steps button[aria-current=true]{background:#fff;color:var(--blue);font-weight:700}
+.steps button.ok::after{content:" ✓"}
+.dl{display:grid;gap:10px}
+.ln{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border-radius:14px;background:var(--sf)}
+.ln .who{font-size:13px;font-weight:700;color:var(--acc)}.ln.BN .who,.ln.NN .who{color:var(--O)}
+.ln .k{font-size:24px}.ln .r{color:var(--mut);font-style:italic}.hidevi .ln .v{visibility:hidden}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.vc{background:var(--sf);border-radius:14px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+.vc .k{font-size:26px;grid-column:1}.vc .play{grid-column:2;grid-row:1}
+.vc .r{grid-column:1/3;color:var(--mut);font-size:14px}.vc .v{grid-column:1/3;font-weight:500}
+.play{width:44px;height:44px;padding:0;border-radius:50%;display:inline-grid;place-items:center;flex:none}
+.play svg{width:20px;height:20px}
+.cgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:620px}
+.cg{background:var(--sf);border:2px solid transparent;border-radius:14px;padding:6px;text-align:center}
+.cg .k{font-size:34px;line-height:1.6;display:block}.cg small{display:block;font-size:13px}
+.cg.A .k{color:var(--A)}.cg.O .k{color:var(--O)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:8px 0 14px}
+.legend b.A{color:var(--A)}.legend b.O{color:var(--O)}
+pre,.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle}
+td .k{font-size:24px}
+.gp{background:var(--sf);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.gp .ex{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.gp .ex .k{font-size:22px}
+.quiz{border:2px solid var(--acc);border-radius:18px;padding:18px;margin-top:18px;background:var(--bg)}
+.qtop{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);margin-bottom:8px}
+.qp{font-size:18px;font-weight:600;margin-bottom:8px}
+.qk{font-size:clamp(30px,6vw,44px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{text-align:left;min-height:56px}
+.opts button.km{font-size:22px}
+.opts button.right{background:var(--okbg);border-color:var(--ok)}
+.opts button.wrong{background:var(--badbg);border-color:var(--red)}
+.fb{margin-top:12px;padding:12px;border-radius:12px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.fb .k{font-size:22px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:8px;border-radius:12px;background:var(--sf)}
+.tiles.ans{background:var(--bg);border:2px dashed var(--ln);margin-bottom:8px}
+.tiles button{font-size:22px;min-width:52px}
+.built{font-size:40px;min-height:76px;border-bottom:2px solid var(--ln);margin-bottom:8px}
+.timer{height:8px;background:var(--sf2);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.timer i{display:block;height:100%;background:var(--red);width:100%}
+.qdone{text-align:center}.qdone b{font-size:44px;display:block;color:var(--acc)}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.mode{text-align:left;padding:16px;border-radius:16px;display:grid;gap:4px;background:var(--sf)}
+.mode b{font-size:17px}.mode span{font-size:14px;color:var(--mut)}
+.fc{perspective:1200px;max-width:520px;margin:0 auto}
+.fci{position:relative;height:300px;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .fci{transform:rotateY(180deg)}
+.fcf{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:grid;place-content:center;text-align:center;padding:18px;background:var(--blue);color:#fff}
+.fcf.back{transform:rotateY(180deg);background:var(--sf);color:var(--ink);border:2px solid var(--blue)}
+.fcf .k{font-size:clamp(40px,8vw,60px);line-height:1.6}
+.fcbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.lib{display:grid;gap:6px;margin-top:22px}
+.li{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--sf)}
+.li .k{font-size:22px}.dot{width:12px;height:12px;border-radius:50%;background:var(--sf2)}
+.dot.m1{background:var(--red)}.dot.m2{background:#e0a100}.dot.m3{background:var(--ok)}
+canvas{background:var(--bg);border:2px solid var(--ln);border-radius:16px;touch-action:none;width:100%;max-width:320px;aspect-ratio:1;display:block}
+.dlg{position:fixed;inset:0;background:rgba(5,10,40,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.dlg[hidden]{display:none}
+.dlgb{background:var(--bg);border-radius:20px;padding:18px;max-width:380px;width:100%;display:grid;gap:10px;justify-items:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:min(92vw,520px);z-index:60;font-size:15px}
+#toast[hidden]{display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.warn{background:var(--badbg);border-left:4px solid var(--red);border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 14px}
+.warn[hidden],.card[hidden]{display:none}
+.card ol{margin:.4em 0;padding-left:1.3em}
+.note{font-size:14px;color:var(--mut);margin-top:8px}
+.hist{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:8px}
+.hist div{flex:1;max-width:40px;background:var(--acc);border-radius:6px 6px 0 0;position:relative}
+.hist div span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px}
+@media(max-width:860px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.ln{grid-template-columns:minmax(0,1fr) auto}.ln .who{grid-column:1/3}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.li{grid-template-columns:auto minmax(0,1fr) auto}.li .vi{grid-column:2}.cgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.bar{grid-template-columns:7.5em minmax(0,1fr) 3em}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:20px}}
+nav button{flex:none}button:not(.play) svg{width:20px;height:20px;vertical-align:-4px}.hero .wod p{color:#111a3f}
+@media(max-width:600px){.top .wrap{gap:4px;padding-block:8px}.brand{font-size:17px}nav{order:3;width:100%;justify-content:space-between}nav{gap:0}nav button{padding:8px 9px;font-size:14.5px}.sync{order:2;width:100%;font-size:12.5px}}
+@media(max-width:380px){nav button{padding:8px 6px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.fci{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="km">ភាសាខ្មែរ</span><span>Tiếng Khmer cho bệnh viện</span></div>
+  <nav aria-label="Các trang">
+    <button data-tab="home">Trang chính</button>
+    <button data-tab="lessons">Bài học</button>
+    <button data-tab="practice">Luyện tập</button>
+    <button data-tab="library">Thư viện</button>
+  </nav>
+  <span class="sync" id="sync">Đang tải để dùng offline…</span>
+</div></header>
+<main>
+  <div class="view" id="v-home">
+    <div class="hero"><div class="wrap">
+      <div>
+        <h1 id="h-level">Bắt đầu từ con số 0</h1>
+        <p id="h-sub">Học qua các tình huống ở bệnh viện: chào hỏi, tiếp nhận, hỏi bệnh, khám, dặn thuốc.</p>
+        <div class="lvl"><svg class="ring" id="h-ring" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <div class="cta"><button class="pri" id="h-go">Học tiếp</button><button class="ghost" id="h-test">Đánh giá tuần</button></div></div>
+        <div class="stats" id="h-stats"></div>
+      </div>
+      <div class="wod" id="h-wod"></div>
+    </div></div>
+    <section class="band" style="padding:20px 0"><div class="wrap">
+      <p class="warn"><b>Lưu ý khi dùng với bệnh nhân:</b> câu tiếng Khmer trong trang chưa được người bản xứ kiểm tra, phiên âm kiểu Việt chỉ gần đúng. Với dặn thuốc, dị ứng hay giải thích thủ thuật, hãy nhờ người phiên dịch.</p>
+      <div class="card" id="i-card" hidden><h3>Cài để dùng khi không có mạng</h3><div id="i-body"></div><button class="blue" id="i-btn" hidden style="margin-top:8px">Cài vào máy này</button></div>
+    </div></section>
+    <section class="band"><div class="wrap">
+      <h2 id="e-title">Đánh giá trình độ</h2>
+      <p class="muted" id="e-sub"></p>
+      <div class="grid2">
+        <div class="card"><h3>Kỹ năng</h3><div class="bars" id="e-bars"></div><p class="note">Tính từ 30 câu gần nhất của mỗi kỹ năng. Cần ít nhất 5 câu để có điểm.</p></div>
+        <div class="card"><h3>Điểm mạnh và điểm cần cải thiện</h3><div id="e-sw"></div><h3 style="margin-top:16px">Cần ôn lại</h3><div class="tags" id="e-weak"></div></div>
+      </div>
+      <div class="grid2" style="margin-top:24px">
+        <div class="card"><h3>Kết quả các lần đánh giá tuần</h3><div id="e-hist"></div></div>
+        <div class="card"><h3>Kế hoạch tuần tới</h3><div id="e-next"></div>
+          <h3 style="margin-top:16px">Sao lưu tiến độ</h3>
+          <div class="row"><button class="sm" id="b-out">Lưu ra tệp</button><button class="sm" id="b-in">Khôi phục từ tệp</button><input type="file" id="b-file" accept=".txt,text/plain" hidden></div>
+          <p class="note">Tiến độ chỉ nằm trên máy này. Xóa ứng dụng hoặc dữ liệu trình duyệt là mất, nên thỉnh thoảng hãy lưu ra tệp.</p></div>
+      </div>
+    </div></section>
+    <section class="band"><div class="wrap"><h2>Các bài học</h2><p class="muted">Bản này có 9 bài đầu, trình độ từ Pre-A1 đến A1. Điểm trình độ tính trên cả lộ trình 28 bài, nên học hết 9 bài vẫn chưa tới A2. Bài 4 chưa có trong bản này.</p><div id="path"></div></div></section>
+    <section class="band"><div class="wrap"><h2>Lịch học tuần này</h2>
+      <div class="row" style="margin-bottom:14px"><span>Ngày học:</span><div class="chips" id="s-days"></div>
+        <label>Mỗi buổi <select id="s-min"><option>10</option><option>15</option><option>20</option><option>30</option><option>45</option></select> phút</label></div>
+      <div class="week" id="week"></div>
+    </div></section>
+    <section class="band"><div class="wrap"><h2>Âm thanh</h2><div class="grid2"><div>
+      <p id="a-status"></p>
+      <div class="row"><label>Tốc độ <select id="a-rate"><option value="0.7">Chậm</option><option value="0.85">Vừa</option><option value="1">Thường</option></select></label>
+      <button id="a-test">Nghe thử</button></div></div>
+      <div class="card small"><b>Trang dùng giọng Khmer có sẵn trên máy, không kèm tệp âm thanh.</b>
+      <ul style="margin:.4em 0;padding-left:1.2em"><li><b>Android:</b> cài Dịch vụ lời nói của Google, vào Cài đặt, tìm “Chuyển văn bản thành giọng nói”, tải giọng Khmer. Sau đó nghe được cả khi không có mạng.</li><li><b>Máy tính:</b> trình duyệt Edge có thể có giọng Khmer, nhưng cần mạng lúc nghe.</li><li><b>iPhone:</b> thường không có giọng Khmer. Hãy đọc theo phiên âm.</li></ul>Khi máy không có giọng Khmer, các câu hỏi nghe tự đổi sang đọc phiên âm.</div></div>
+    </div></section>
+  </div>
+
+  <div class="view" id="v-lessons" hidden></div>
+
+  <div class="view" id="v-practice" hidden><section class="band"><div class="wrap">
+    <h2>Luyện tập phản xạ</h2><p class="muted" id="p-pool"></p>
+    <div class="modes" id="modes"></div>
+    <div id="p-run"></div>
+  </div></section></div>
+
+  <div class="view" id="v-library" hidden><section class="band"><div class="wrap">
+    <h2>Thư viện thẻ ghi nhớ</h2>
+    <div class="filters">
+      <select id="f-type" aria-label="Loại"><option value="">Tất cả</option><option value="w">Từ</option><option value="p">Cụm từ</option><option value="s">Câu</option></select>
+      <select id="f-les" aria-label="Bài"></select>
+      <input type="search" id="f-q" placeholder="Tìm tiếng Việt, Khmer hoặc phiên âm" aria-label="Tìm">
+      <label class="row small"><input type="checkbox" id="f-weak"> Chỉ mục cần ôn</label>
+      <label class="row small"><input type="checkbox" id="f-learned" checked> Chỉ bài đã học</label>
+    </div>
+    <div id="fc"></div>
+    <div class="lib" id="lib"></div>
+  </div></section></div>
+</main>
+<div class="dlg" id="trace" hidden><div class="dlgb">
+  <b>Tập viết</b><canvas id="cv" width="640" height="640"></canvas>
+  <div class="row"><button class="sm" id="t-clear">Xóa</button><button class="sm" id="t-play">Nghe</button><button class="sm" id="t-next">Chữ khác</button><button class="sm blue" id="t-close">Đóng</button></div>
+  <p class="note">Viết đè theo nét mờ. Phần này không chấm điểm.</p>
+</div></div>
+<div id="toast" hidden role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="offline.js"></script>
+</body>
+</html>
