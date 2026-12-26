@@ -162,9 +162,10 @@ canvas{background:var(--bg);border:2px solid var(--ln);border-radius:16px;touch-
 .hist div span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px}
 @media(max-width:860px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.ln{grid-template-columns:minmax(0,1fr) auto}.ln .who{grid-column:1/3}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.li{grid-template-columns:auto minmax(0,1fr) auto}.li .vi{grid-column:2}.cgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.bar{grid-template-columns:7.5em minmax(0,1fr) 3em}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:20px}}
-nav button{flex:none}button:not(.play) svg{width:20px;height:20px;vertical-align:-4px}.hero .wod p{color:#111a3f}
-@media(max-width:600px){.top .wrap{gap:4px;padding-block:8px}.brand{font-size:17px}nav{order:3;width:100%;justify-content:space-between}nav{gap:0}nav button{padding:8px 9px;font-size:14.5px}.sync{order:2;width:100%;font-size:12.5px}}
-@media(max-width:380px){nav button{padding:8px 6px;font-size:14px}}
+nav button{flex:none}button:not(.play) svg{width:20px;height:20px;vertical-align:-4px}
+@media(max-width:600px){.top .wrap{gap:4px;padding-block:8px}.brand{font-size:17px}nav{order:3;width:100%;justify-content:space-between;gap:0}nav button{padding:8px 9px;font-size:14.5px}.sync{order:2;width:100%;font-size:12.5px}}
+.hero .wod p{color:#111a3f}
+@media(max-width:600px){.sync{order:2;width:100%;font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){.fci{transition:none}}
 </style>
 </head>
@@ -184,7 +185,7 @@ nav button{flex:none}button:not(.play) svg{width:20px;height:20px;vertical-align
     <div class="hero"><div class="wrap">
       <div>
         <h1 id="h-level">Bắt đầu từ con số 0</h1>
-        <p id="h-sub">Học qua các tình huống ở bệnh viện: chào hỏi, tiếp nhận, hỏi bệnh, khám, dặn thuốc.</p>
+        <p id="h-sub">Học qua các tình huống ở bệnh viện: chào hỏi, tiếp nhận, hỏi bệnh, khám, dặn thuốc, cấp cứu, ICU, nói với người nhà.</p>
         <div class="lvl"><svg class="ring" id="h-ring" viewBox="0 0 120 120" aria-hidden="true"></svg>
           <div class="cta"><button class="pri" id="h-go">Học tiếp</button><button class="ghost" id="h-test">Đánh giá tuần</button></div></div>
         <div class="stats" id="h-stats"></div>
@@ -210,7 +211,7 @@ nav button{flex:none}button:not(.play) svg{width:20px;height:20px;vertical-align
           <p class="note">Tiến độ chỉ nằm trên máy này. Xóa ứng dụng hoặc dữ liệu trình duyệt là mất, nên thỉnh thoảng hãy lưu ra tệp.</p></div>
       </div>
     </div></section>
-    <section class="band"><div class="wrap"><h2>Các bài học</h2><p class="muted">Bản này có 9 bài đầu, trình độ từ Pre-A1 đến A1. Điểm trình độ tính trên cả lộ trình 28 bài, nên học hết 9 bài vẫn chưa tới A2. Bài 4 chưa có trong bản này.</p><div id="path"></div></div></section>
+    <section class="band"><div class="wrap"><h2>Các bài học</h2><p class="muted">Bản này có 73 bài, trình độ từ Pre-A1 đến A2. Học theo thứ tự từ trên xuống, khoảng 3 buổi mỗi tuần. Gặp tình huống nào ở bệnh viện thì có thể mở ngay bài đó. Bài về chân phụ âm và các bài B1 chưa có.</p><div id="path"></div></div></section>
     <section class="band"><div class="wrap"><h2>Lịch học tuần này</h2>
       <div class="row" style="margin-bottom:14px"><span>Ngày học:</span><div class="chips" id="s-days"></div>
         <label>Mỗi buổi <select id="s-min"><option>10</option><option>15</option><option>20</option><option>30</option><option>45</option></select> phút</label></div>
@@ -220,7 +221,7 @@ nav button{flex:none}button:not(.play) svg{width:20px;height:20px;vertical-align
       <p id="a-status"></p>
       <div class="row"><label>Tốc độ <select id="a-rate"><option value="0.7">Chậm</option><option value="0.85">Vừa</option><option value="1">Thường</option></select></label>
       <button id="a-test">Nghe thử</button></div></div>
-      <div class="card small"><p style="margin-top:0"><label id="a-pick" hidden>Giọng đọc <select id="a-mode"><option value="kem">Giọng Bopha kèm sẵn</option><option value="may">Giọng của máy</option></select></label></p><b>Âm thanh kèm sẵn trong trang, nghe được cả khi không có mạng.</b><p>Đây là giọng máy, chưa được người bản xứ kiểm tra. Nếu không nghe thấy gì, hãy tăng âm lượng.</p><p class="note" style="margin-bottom:0">Giọng Bopha của Sethar TyKun, học từ bộ “High quality TTS data for Khmer” của Google (OpenSLR 42). Tệp âm thanh dùng giấy phép CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/</p></div></div>
+      <div class="card small"><p style="margin-top:0"><label id="a-pick" hidden>Giọng đọc <select id="a-mode"><option value="kem">Giọng Bopha kèm sẵn</option><option value="may">Giọng của máy</option></select></label></p><b>9 bài đầu và bảng chữ có âm thanh kèm sẵn, nghe được cả khi không có mạng.</b><p>Các bài mới chưa kèm âm thanh. Trên Android, hãy cài Dịch vụ lời nói của Google, vào Cài đặt, tìm “Chuyển văn bản thành giọng nói” và tải giọng Khmer, trang sẽ tự dùng giọng đó. Máy không có giọng Khmer, như iPhone, thì đọc theo phiên âm.</p><p>Đây là giọng máy, chưa được người bản xứ kiểm tra. Nếu không nghe thấy gì, hãy tăng âm lượng.</p><p class="note" style="margin-bottom:0">Giọng Bopha của Sethar TyKun, học từ bộ “High quality TTS data for Khmer” của Google (OpenSLR 42). Tệp âm thanh dùng giấy phép CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/</p></div></div>
     </div></section>
   </div>
 
