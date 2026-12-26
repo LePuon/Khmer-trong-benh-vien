@@ -6,7 +6,7 @@
 <title>Tiếng Khmer cho bệnh viện</title>
 <meta name="description" content="Tự học tiếng Khmer giao tiếp ở bệnh viện, dùng được khi không có mạng.">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#032ea1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -220,8 +220,7 @@ nav button{flex:none}button:not(.play) svg{width:20px;height:20px;vertical-align
       <p id="a-status"></p>
       <div class="row"><label>Tốc độ <select id="a-rate"><option value="0.7">Chậm</option><option value="0.85">Vừa</option><option value="1">Thường</option></select></label>
       <button id="a-test">Nghe thử</button></div></div>
-      <div class="card small"><b>Trang dùng giọng Khmer có sẵn trên máy, không kèm tệp âm thanh.</b>
-      <ul style="margin:.4em 0;padding-left:1.2em"><li><b>Android:</b> cài Dịch vụ lời nói của Google, vào Cài đặt, tìm “Chuyển văn bản thành giọng nói”, tải giọng Khmer. Sau đó nghe được cả khi không có mạng.</li><li><b>Máy tính:</b> trình duyệt Edge có thể có giọng Khmer, nhưng cần mạng lúc nghe.</li><li><b>iPhone:</b> thường không có giọng Khmer. Hãy đọc theo phiên âm.</li></ul>Khi máy không có giọng Khmer, các câu hỏi nghe tự đổi sang đọc phiên âm.</div></div>
+      <div class="card small"><p style="margin-top:0"><label id="a-pick" hidden>Giọng đọc <select id="a-mode"><option value="kem">Giọng Bopha kèm sẵn</option><option value="may">Giọng của máy</option></select></label></p><b>Âm thanh kèm sẵn trong trang, nghe được cả khi không có mạng.</b><p>Đây là giọng máy, chưa được người bản xứ kiểm tra. Nếu không nghe thấy gì, hãy tăng âm lượng.</p><p class="note" style="margin-bottom:0">Giọng Bopha của Sethar TyKun, học từ bộ “High quality TTS data for Khmer” của Google (OpenSLR 42). Tệp âm thanh dùng giấy phép CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/</p></div></div>
     </div></section>
   </div>
 

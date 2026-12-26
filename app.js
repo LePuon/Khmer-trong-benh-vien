@@ -83,7 +83,26 @@ function onPartDone(L, idx, sc) {
 }
 
 /* ---------- âm thanh: giọng Khmer có sẵn trên máy ---------- */
-const AU = {v: null};
+const AU = {v: null, idx: null, buf: null, el: null, url: null};
+const hasVoice = () => !!(AU.idx || AU.v);
+async function initPack() {
+  try {
+    const [i, m] = await Promise.all([fetch("giong.json"), fetch("giong.mp3")]); if (!i.ok || !m.ok) throw 0;
+    const idx = await i.json(); AU.buf = await m.blob(); AU.el = new Audio(); AU.idx = idx;
+    audioNote(); if (TAB === "practice") render.practice();
+  } catch (e) { audioNote(); }
+}
+function playPack(at) {
+  return new Promise(done => {
+    const el = AU.el; if (AU.stop) AU.stop();
+    if (AU.url) URL.revokeObjectURL(AU.url);
+    AU.url = URL.createObjectURL(AU.buf.slice(at[0], at[0] + at[1], "audio/mpeg"));
+    const end = () => { clearTimeout(t); el.onended = el.onerror = null; if (AU.stop === end) AU.stop = null; done(); }, t = setTimeout(end, 30000);
+    AU.stop = end; el.onended = end; el.onerror = () => { end(); toast("Chưa phát được âm thanh. Hãy đọc theo phiên âm."); };
+    el.src = AU.url; el.defaultPlaybackRate = el.playbackRate = ({"0.7": 0.75, "0.85": 0.9, "1": 1})[S.settings.rate] || 0.9; el.preservesPitch = true;
+    el.play().catch(e => { if (AU.stop !== end) return; end(); if (e.name === "NotAllowedError") toast("Bấm nút loa để nghe."); });
+  });
+}
 function initAudio() {
   if (!("speechSynthesis" in window)) { audioNote(); return; }
   const f = () => {
@@ -95,7 +114,10 @@ function initAudio() {
 function say(text) {
   text = strip(text).replace(/＿/g, " ");
   if (!text) return Promise.resolve();
-  if (!AU.v) { toast("Máy này chưa có giọng đọc tiếng Khmer. Hãy đọc theo phiên âm, hoặc xem mục Âm thanh ở Trang chính."); return Promise.resolve(); }
+  const at = AU.idx && AU.idx[text.replace(/\s+/g, " ").trim()];
+  if (at && !(S.settings.voice === "may" && AU.v)) return playPack(at);
+  if (AU.stop) { AU.el.pause(); AU.stop(); }
+  if (!AU.v) { toast(AU.idx ? "Câu này chưa có âm thanh. Hãy đọc theo phiên âm." : "Máy này chưa có giọng đọc tiếng Khmer. Hãy đọc theo phiên âm, hoặc xem mục Âm thanh ở Trang chính."); return Promise.resolve(); }
   return new Promise(done => {
     try {
       speechSynthesis.cancel();
@@ -110,11 +132,13 @@ function say(text) {
 }
 function audioNote() {
   const el = $("#a-status"); if (!el) return;
+  $("#a-pick").hidden = !(AU.idx && AU.v); $("#a-mode").value = S.settings.voice === "may" ? "may" : "kem";
+  if (AU.idx && !(S.settings.voice === "may" && AU.v)) { el.textContent = "Đang dùng giọng Khmer kèm sẵn trong trang."; return; }
   el.textContent = AU.v ? "Máy có giọng Khmer (" + AU.v.name + ")." + (AU.v.localService ? "" : " Giọng này cần có mạng lúc nghe.") : "Máy này chưa có giọng đọc tiếng Khmer.";
 }
 /* Máy không có giọng Khmer: câu hỏi nghe đổi sang đọc phiên âm */
 function noVoiceQ(q) {
-  if (AU.v || !q.fb) return q;
+  if (hasVoice() || !q.fb) return q;
   if (q.type === "shadow") return Object.assign({}, q, {silent: true});
   if (!q.listen) return q;
   return q.type === "mcq" ? Object.assign({}, q, {listen: false, p: "Đọc phiên âm và chọn nghĩa đúng", rom: q.fb.rom, audio: null, skill: "tuvung"}) : Object.assign({}, q, {listen: false, skill: "viet"});
@@ -222,7 +246,7 @@ function runQuiz(box, qs, o) {
     };
     R[q.type](qb, q, finish);
     if (o.timed) { const bar = box.querySelector(".timer i"), T = o.timed * 1000, st = Date.now(); tm = setInterval(() => { const r = 1 - (Date.now() - st) / T; bar.style.width = Math.max(0, r * 100) + "%"; if (r <= 0) finish(false); }, 100); }
-    if (q.listen || (o.autoplay && AU.v)) setTimeout(() => say(q.audio), 200);
+    if (q.listen || (o.autoplay && hasVoice())) setTimeout(() => say(q.audio), 200);
   }
   show();
 }
@@ -356,6 +380,7 @@ function drawWeek() {
 $("#s-days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return; const d = +b.dataset.day, a = S.settings.days; const i = a.indexOf(d); if (i >= 0) { if (a.length > 1) a.splice(i, 1); } else a.push(d); save(); render.home(); });
 $("#s-min").onchange = e => { S.settings.minutes = +e.target.value; save(); drawWeek(); };
 $("#a-rate").onchange = e => { S.settings.rate = +e.target.value; save(); };
+$("#a-mode").onchange = e => { S.settings.voice = e.target.value; save(); audioNote(); };
 $("#a-test").onclick = () => say("សួស្តី ខ្ញុំជាគ្រូពេទ្យ");
 $("#h-go").onclick = () => { const n = nextLesson(); if (n) openLesson(n.id); else go("practice"); };
 $("#h-test").onclick = () => startAssessment();
@@ -388,7 +413,7 @@ function readBackup(t) {
   for (const [k, v] of Object.entries(o(j.study))) if (day.test(k)) r.study[k] = n(v);
   r.assess = a(j.assess).slice(-26).filter(x => day.test(o(x).d)).map(x => ({d: x.d, sc: n(x.sc), lv: String(x.lv || "").slice(0, 8), pts: n(x.pts), sk: {}, weak: a(x.weak).filter(k => IDX[k])}));
   const g = o(j.settings), days = a(g.days).map(n).filter(d => d >= 0 && d < 7);
-  r.settings = {days: days.length ? days : [1, 3, 5], minutes: [10, 15, 20, 30, 45].includes(+g.minutes) ? +g.minutes : 20, rate: [0.7, 0.85, 1].includes(+g.rate) ? +g.rate : 0.85};
+  r.settings = {days: days.length ? days : [1, 3, 5], minutes: [10, 15, 20, 30, 45].includes(+g.minutes) ? +g.minutes : 20, rate: [0.7, 0.85, 1].includes(+g.rate) ? +g.rate : 0.85, voice: g.voice === "may" ? "may" : "kem"};
   if (day.test(j.started)) r.started = j.started;
   return r;
 }
@@ -432,7 +457,7 @@ render.lessons = () => {
   const v = $("#v-lessons");
   if (!CURL) {
     const rs = readySet();
-    v.innerHTML = `<section class="band"><div class="wrap"><h2>Bài học</h2><p class="muted">Mỗi bài gồm hội thoại, từ vựng, ngữ pháp; sau mỗi phần có bài tập. Đạt từ 70% trung bình là hoàn thành bài.</p>${STAGES.map((g, k) => !CUR.some(c => c.st === k && rs.has(c.id)) ? "" : `<div class="stage"><h3>${esc(g.n)}: ${esc(g.t)}</h3>${CUR.filter(c => c.st === k && rs.has(c.id)).map(c => lessonRow(c, rs)).join("")}</div>`).join("")}</div></section>`;
+    v.innerHTML = `<section class="band"><div class="wrap"><h2>Bài học</h2><p class="muted">Mỗi bài gồm hội thoại có âm thanh, từ vựng, ngữ pháp; sau mỗi phần có bài tập. Đạt từ 70% trung bình là hoàn thành bài.</p>${STAGES.map((g, k) => !CUR.some(c => c.st === k && rs.has(c.id)) ? "" : `<div class="stage"><h3>${esc(g.n)}: ${esc(g.t)}</h3>${CUR.filter(c => c.st === k && rs.has(c.id)).map(c => lessonRow(c, rs)).join("")}</div>`).join("")}</div></section>`;
     return;
   }
   const L = CURL, r = S.lessons[L.id] || {p: {}}, p = L.parts[PART];
@@ -470,7 +495,7 @@ function partHtml(p) {
 let TRL = null;
 function bindPart(p) {
   if (p.kind === "dialog") {
-    $("#d-all").onclick = async e => { const btn = e.currentTarget; for (const l of p.lines) { if (!l[1] || !document.body.contains(btn)) return; await say(l[1]); if (!AU.v) return; await new Promise(r => setTimeout(r, 350)); } };
+    $("#d-all").onclick = async e => { const btn = e.currentTarget; for (const l of p.lines) { if (!l[1] || !document.body.contains(btn)) return; await say(l[1]); if (!hasVoice()) return; await new Promise(r => setTimeout(r, 350)); } };
     $("#d-hide").onclick = e => { const d = $("#l-body"); d.classList.toggle("hidevi"); e.target.textContent = d.classList.contains("hidevi") ? "Hiện nghĩa tiếng Việt" : "Ẩn nghĩa tiếng Việt"; };
   }
   if (p.kind === "letters") {
@@ -502,7 +527,7 @@ const MUTE = {
 render.practice = () => {
   const ids = poolLessons(), s = studied();
   $("#p-pool").textContent = s.length ? "Câu hỏi lấy từ " + ids.length + " bài bạn đã học, ưu tiên mục hay sai." : "Bạn chưa học bài nào, nên câu hỏi tạm lấy từ Bài 1 và Bài 5.";
-  $("#modes").innerHTML = MODES.map(m => { const t = !AU.v && MUTE[m[0]] || m; return `<button class="mode" data-mode="${m[0]}"><b>${esc(t[1])}</b><span>${esc(t[2])}</span></button>`; }).join("");
+  $("#modes").innerHTML = MODES.map(m => { const t = !hasVoice() && MUTE[m[0]] || m; return `<button class="mode" data-mode="${m[0]}"><b>${esc(t[1])}</b><span>${esc(t[2])}</span></button>`; }).join("");
 };
 function startMode(mode) {
   const ids = poolLessons(), its = itemsIn(ids), all = ITEMS, box = $("#p-run");
@@ -596,6 +621,6 @@ setInterval(() => {
 }, 30000);
 
 /* ---------- khởi động ---------- */
-buildIndex(); initAudio();
+buildIndex(); initAudio(); initPack();
 { const h = location.hash.slice(1); go(TABS.includes(h) ? h : "home"); }
 }
