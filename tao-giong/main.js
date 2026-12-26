@@ -109,7 +109,7 @@ function finish() {
   for (const k of SAMPLES) { const b = document.createElement("button"); b.textContent = k; b.onclick = () => { if (u) URL.revokeObjectURL(u); u = URL.createObjectURL(new Blob([clips.get(k)], {type: "audio/mpeg"})); au.src = u; au.play().catch(e => console.warn(e)); }; box.append(b); }
   show("#c-run", false); show("#c-end"); $("#save").textContent = "Lưu tệp âm thanh (" + (zipBlob.size / 1e6).toFixed(1) + " MB)";
 }
-$("#go").onclick = () => run(); $("#retry").onclick = () => run(); $("#pick").onclick = () => $("#file").click();
+$("#go").disabled = false; $("#go").textContent = "Tải giọng và bắt đầu"; $("#go").onclick = () => run(); $("#retry").onclick = () => run(); $("#pick").onclick = () => $("#file").click();
 $("#file").onchange = async e => {
   const f = [...e.target.files], j = f.find(x => /\.json/i.test(x.name) || x.size < 1e6), m = f.find(x => x !== j && x.size > 1e6); e.target.value = "";
   if (!j || !m) { show("#err"); $("#err").textContent = "Hãy chọn cùng lúc hai tệp: tệp .onnx (khoảng 64 MB) và tệp .onnx.json."; return; }
