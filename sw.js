@@ -1,5 +1,5 @@
 /* Lưu toàn bộ trang vào máy để dùng khi không có mạng. Đổi nội dung thì phải đổi VERSION. */
-const VERSION = "11c2ae5133", PREFIX = "tieng-khmer-", CACHE = PREFIX + VERSION;
+const VERSION = "dffd1e5390", PREFIX = "tieng-khmer-", CACHE = PREFIX + VERSION;
 const FILES = ["./", "index.html", "app.js", "data.js", "font-bvp-latin-400.woff2", "font-bvp-latin-500.woff2", "font-bvp-latin-700.woff2", "font-bvp-latin-800.woff2", "font-bvp-latin-ext-400.woff2", "font-bvp-latin-ext-500.woff2", "font-bvp-latin-ext-700.woff2", "font-bvp-latin-ext-800.woff2", "font-bvp-vietnamese-400.woff2", "font-bvp-vietnamese-500.woff2", "font-bvp-vietnamese-700.woff2", "font-bvp-vietnamese-800.woff2", "font-km-khmer-400.woff2", "font-km-khmer-600.woff2", "font-km-latin-400.woff2", "font-km-latin-600.woff2", "fonts.css", "giong.json", "giong.mp3", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable.png", "manifest.webmanifest", "offline.js"];
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
