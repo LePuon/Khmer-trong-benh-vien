@@ -1,3 +1,3 @@
-giong.mp3: tiếng Khmer tạo bằng giọng Bopha của Sethar TyKun (https://huggingface.co/sethartykun/kh-tts-bopha).
+Các tệp giong-*.mp3: tiếng Khmer tạo bằng giọng Bopha của Sethar TyKun (https://huggingface.co/sethartykun/kh-tts-bopha).
 Voice trained on Google's High quality TTS data for Khmer (OpenSLR 42), CC BY-SA 4.0. Bopha voice by Sethar TyKun.
-The audio in giong.mp3 is generated with that voice and shared under the same licence: https://creativecommons.org/licenses/by-sa/4.0/
+The audio in the giong-*.mp3 files is generated with that voice and shared under the same licence: https://creativecommons.org/licenses/by-sa/4.0/

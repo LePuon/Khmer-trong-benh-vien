@@ -84,23 +84,73 @@ function onPartDone(L, idx, sc) {
 }
 
 /* ---------- âm thanh: giọng Khmer có sẵn trên máy ---------- */
-const AU = {v: null, idx: null, buf: null, el: null, url: null};
+const AU = {v: null, idx: null, parts: [], blob: [], load: [], saved: new Set(), el: null, url: null};
 const hasVoice = () => !!(AU.idx || AU.v);
-const inPack = t => AU.idx && AU.idx[strip(t).replace(/＿/g, " ").replace(/\s+/g, " ").trim()];
+const inPack = t => { const at = AU.idx && AU.idx[strip(t).replace(/＿/g, " ").replace(/\s+/g, " ").trim()]; return at && (AU.blob[at[0]] || navigator.onLine) ? at : null; };
 /* máy đọc được câu này không: có trong âm thanh kèm sẵn, hoặc máy có giọng Khmer */
 const canSay = t => !!(AU.v || inPack(t));
+/* Giọng đọc nằm trong nhiều phần nhỏ. Lấy một phần: có trong máy thì dùng, chưa có thì tải rồi cất vào máy. */
+function loadPart(i) {
+  return AU.load[i] = AU.load[i] || (async () => {
+    const [f, n] = AU.parts[i], box = window.caches ? await caches.open("giong-khmer").catch(() => null) : null;
+    const old = box && await box.match(f);
+    if (old) { const b = await old.blob(); if (b.size === n) { AU.saved.add(i); return AU.blob[i] = b; } }
+    const r = await fetch(f, {cache: "no-store"}); if (!r.ok) throw new Error(f + " " + r.status);
+    const b = await r.arrayBuffer();
+    if (b.byteLength !== n || (window.crypto && crypto.subtle && !f.includes([...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 16)))) throw new Error(f + " tải chưa đủ");
+    AU.blob[i] = new Blob([b], {type: "audio/mpeg"});
+    if (box) await box.put(f, new Response(b, {headers: {"content-type": "audio/mpeg"}})).then(() => AU.saved.add(i), () => { AU.full = true; });
+    return AU.blob[i];
+  })().finally(() => { AU.load[i] = null; });
+}
+function packState(state) { window.GIONG = {n: AU.saved.size, total: AU.parts.length, state}; dispatchEvent(new CustomEvent("giong", {detail: window.GIONG})); }
+/* Tải lần lượt các phần còn thiếu, hai phần một lúc, mỗi phần thử tối đa 4 lần */
+async function fillPack() {
+  if (AU.busy || !AU.parts.length || !window.caches) return;
+  if (!navigator.onLine) return packState("dung");
+  AU.busy = true; AU.full = false; packState("tai");
+  const todo = AU.parts.map((p, i) => i).filter(i => !AU.saved.has(i));
+  const run = async () => {
+    for (let i; !AU.full && (i = todo.shift()) !== undefined;) {
+      for (let k = 0; k < 4; k++) {
+        try { await loadPart(i); break; } catch (e) { if (k < 3) await new Promise(d => setTimeout(d, 1500 * (k + 1))); }
+      }
+      packState("tai");
+    }
+  };
+  await Promise.all([run(), run()]);
+  AU.busy = false; packState(AU.saved.size === AU.parts.length ? "du" : AU.full ? "day" : "dung");
+}
 async function initPack() {
   try {
-    const [i, m] = await Promise.all([fetch("giong.json"), fetch("giong.mp3")]); if (!i.ok || !m.ok) throw 0;
-    const idx = await i.json(); AU.buf = await m.blob(); AU.el = new Audio(); AU.idx = idx;
+    const r = await fetch("giong.json"); if (!r.ok) throw 0;
+    const g = await r.json(); AU.parts = g.parts; AU.el = new Audio(); AU.idx = g.idx;
+    const box = window.caches && await caches.open("giong-khmer").catch(() => null);
+    if (box) await Promise.all(g.parts.map(async (p, i) => { const m = await box.match(p[0]); if (!m) return; const b = await m.blob(); if (b.size === p[1]) { AU.blob[i] = b; AU.saved.add(i); } }));
     audioNote(); if (TAB === "practice") render.practice();
+    if (AU.saved.size === AU.parts.length) return packState("du");
+    /* cho bài học lưu xong trước rồi mới tải giọng */
+    packState(navigator.onLine ? "tai" : "dung");
+    if (navigator.serviceWorker) await Promise.race([navigator.serviceWorker.ready, new Promise(d => setTimeout(d, 15000))]);
+    fillPack();
+    for (const e of ["online", "giong-tiep"]) addEventListener(e, () => { if (AU.saved.size < AU.parts.length) fillPack(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !AU.full && AU.saved.size < AU.parts.length) fillPack(); });
   } catch (e) { audioNote(); }
 }
 function playPack(at) {
+  if (AU.blob[at[0]]) return playBlob(AU.blob[at[0]], at);
+  return new Promise(done => {
+    if (AU.stop) AU.stop();
+    let live = true; const end = () => { live = false; if (AU.stop === end) AU.stop = null; done(); };
+    AU.stop = end;
+    loadPart(at[0]).then(b => { if (!live) return; AU.stop = null; playBlob(b, at).then(done); }, () => { if (!live) return; end(); toast("Âm thanh câu này chưa tải được. Kiểm tra mạng rồi thử lại."); });
+  });
+}
+function playBlob(buf, at) {
   return new Promise(done => {
     const el = AU.el; if (AU.stop) AU.stop();
     if (AU.url) URL.revokeObjectURL(AU.url);
-    AU.url = URL.createObjectURL(AU.buf.slice(at[0], at[0] + at[1], "audio/mpeg"));
+    AU.url = URL.createObjectURL(buf.slice(at[1], at[1] + at[2], "audio/mpeg"));
     const end = () => { clearTimeout(t); el.onended = el.onerror = null; if (AU.stop === end) AU.stop = null; done(); }, t = setTimeout(end, 30000);
     AU.stop = end; el.onended = end; el.onerror = () => { end(); toast("Chưa phát được âm thanh. Hãy đọc theo phiên âm."); };
     el.src = AU.url; el.defaultPlaybackRate = el.playbackRate = ({"0.7": 0.75, "0.85": 0.9, "1": 1})[S.settings.rate] || 0.9; el.preservesPitch = true;

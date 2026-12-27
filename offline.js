@@ -1,6 +1,19 @@
 {
 /* Cài vào máy và báo khi đã dùng được không cần mạng */
-const $ = s => document.querySelector(s), sync = t => { $("#sync").textContent = t; };
+const $ = s => document.querySelector(s);
+/* dòng trạng thái; có việc để làm thì chạm vào được */
+const sync = (t, act) => { const e = $("#sync"); e.textContent = t; e.onclick = act || null; e.style.textDecoration = act ? "underline" : ""; e.style.cursor = act ? "pointer" : ""; act ? (e.setAttribute("role", "button"), e.tabIndex = 0) : (e.removeAttribute("role"), e.removeAttribute("tabindex")); e.onkeydown = act ? k => { if (k.key === "Enter") act(); } : null; };
+/* core: bài học đã lưu trong máy; voice: các phần giọng đọc, do app.js báo sang */
+let core = false, voice = window.GIONG || null;
+function show() {
+  if (!core || $("#new-v")) return;
+  if (!voice || voice.n >= voice.total) return sync("Đã dùng được offline");
+  const k = voice.n + "/" + voice.total;
+  if (voice.state === "tai") return sync("Bài học đã dùng được offline, đang tải giọng đọc " + k);
+  sync("Bài học đã dùng được offline. " + (voice.state === "day" ? "Máy thiếu chỗ để lưu giọng đọc (" : "Giọng đọc mới tải ") + k + (voice.state === "day" ? ")" : "") + ". Chạm để tải tiếp", () => dispatchEvent(new Event("giong-tiep")));
+}
+addEventListener("giong", e => { voice = e.detail; show(); });
+const lost = () => sync("Chưa lưu được bài học vào máy. Kiểm tra mạng rồi chạm để thử lại", () => location.reload());
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
 const inApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 let ask = null;
@@ -29,21 +42,21 @@ function newVersion() {
 
 async function boot() {
   if (!("serviceWorker" in navigator)) { sync("Trình duyệt này không hỗ trợ dùng offline"); return; }
-  navigator.serviceWorker.addEventListener("message", e => { if (e.data && "ready" in e.data) sync(e.data.ready ? "Đã dùng được offline" : "Chưa tải đủ để dùng offline"); });
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data && "ready" in e.data) { core = e.data.ready; core ? show() : lost(); } });
   try {
     const had = !!navigator.serviceWorker.controller;
     if (had) navigator.serviceWorker.controller.postMessage("check");
     /* đã có bản cũ: báo khi đang tải và khi bản mới sẵn sàng */
     if (had) navigator.serviceWorker.addEventListener("controllerchange", newVersion);
     navigator.serviceWorker.register("sw.js", {scope: "./", updateViaCache: "none"}).then(g => {
-      const watch = () => { const w = g.installing; if (!w) return; if (had) sync("Đang tải bản mới…"); w.addEventListener("statechange", () => { if (w.state === "redundant") sync(had ? "Đã dùng được offline" : "Chưa tải được để dùng offline"); }); };
+      const watch = () => { const w = g.installing; if (!w) return; if (had) sync("Đang tải bản mới…"); w.addEventListener("statechange", () => { if (w.state === "redundant" && !$("#new-v")) { if (had) show(); else if (!core) lost(); } }); };
       watch(); g.addEventListener("updatefound", watch);
       let last = Date.now();
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - last > 6e5) { last = Date.now(); g.update().catch(() => {}); } });
-    }).catch(() => { if (!had) sync("Chưa tải được để dùng offline"); });
+    }).catch(() => { if (!had) lost(); });
     const reg = await navigator.serviceWorker.ready;
     if (reg.active) reg.active.postMessage("check");
-  } catch (e) { sync("Chưa tải được để dùng offline"); }
+  } catch (e) { lost(); }
 }
 boot();
 if (inApp && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
