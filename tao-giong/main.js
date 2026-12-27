@@ -1,6 +1,6 @@
 /* Chạy giọng đọc ngay trong trình duyệt. Cách ghép âm và nghỉ hơi theo kh-tts (MIT, Sethar TyKun). */
 const BASE = "https://huggingface.co/sethartykun/kh-tts-bopha/resolve/main/", NAME = "km_KH-bopha-medium.onnx";
-const STORE = "tao-giong-1", RUN = "r4", KBPS = 24, PARTS = 3;
+const STORE = "tao-giong-1", RUN = "r5", KBPS = 32, PARTS = 3;
 const $ = s => document.querySelector(s), show = (s, v = true) => { $(s).hidden = !v; };
 let list, keys, part = [], clips = new Map(), busy = false;
 
@@ -28,6 +28,15 @@ function mp3(all, sr) {
   const e = enc.flush(); if (e.length) out.push(new Uint8Array(e));
   let n = 0, o = 0; for (const x of out) n += x.length; const r = new Uint8Array(n); for (const x of out) { r.set(x, o); o += x.length; } return r;
 }
+/* giải nén lại từng câu để chắc là có tiếng: tần số 22.050 mà nén dưới 32 kbps thì bộ nén cho ra câu im lặng */
+const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+async function loud(c, a, sr) {
+  const d = (await new OAC(1, 1, sr).decodeAudioData(c.slice().buffer)).getChannelData(0), h = a.length >> 1;
+  const rms = (x, i, j, k) => { let t = 0; for (let n = i; n < j; n++) { const v = (x[n] || 0) * k; t += v * v; } return Math.sqrt(t / (j - i)); };
+  for (const [i, j] of [[0, h], [h, a.length]]) { const w = rms(a, i, j, 1 / 32768); if (w > 0.01 && rms(d, i, j, 1) < w * 0.3) throw Error("Tệp âm thanh không có tiếng"); }
+}
+/* dọn các câu của lần chạy trước */
+async function tidy() { const c = await store(); if (c) for (const q of await c.keys()) if (/\/luu\/r\d+-/.test(q.url) && !q.url.includes("/luu/" + RUN + "-")) await c.delete(q); }
 /* mỗi người thợ là một luồng có giọng đọc riêng; mỗi lần nhận một câu */
 function worker(m, cfg) {
   const w = new Worker("worker.js", {type: "module"}); let cb = null;
@@ -55,7 +64,7 @@ async function run(files) {
   let lock = null, stage = "voice"; const wl = async () => { try { if (document.visibilityState === "visible") lock = await navigator.wakeLock?.request("screen"); } catch (e) { /* không bắt buộc */ } };
   await wl(); document.addEventListener("visibilitychange", wl);
   try {
-    list = await (await fetch("list.json")).json(); keys = Object.keys(list);
+    await tidy().catch(() => {}); list = await (await fetch("list.json")).json(); keys = Object.keys(list);
     const [m, j] = files || await voice(); if (files) { await putC("json", j); await putC("model", m); }
     const cfg = JSON.parse(new TextDecoder().decode(j)); if (!cfg.phoneme_id_map || !cfg.audio) throw Error("Tệp .json không đúng");
     const lack = [...new Set(keys.flatMap(k => list[k].flat()).join("").normalize("NFD"))].filter(c => c !== "f" && !cfg.phoneme_id_map[c]);
@@ -64,7 +73,7 @@ async function run(files) {
     const len = keys.map(k => list[k].flat().join("").length), sum = len.reduce((x, y) => x + y, 0); part = []; let acc = 0;
     keys.forEach((k, i) => { part[i] = Math.min(PARTS - 1, Math.floor(acc / sum * PARTS)); acc += len[i]; });
     const todo = []; let gone = 0;
-    for (let i = 0; i < keys.length; i++) { if (clips.has(keys[i])) { gone += len[i]; continue; } const c = await getC(RUN + "-" + i); if (c && c.length) { clips.set(keys[i], c); gone += len[i]; } else todo.push(i); }
+    for (let i = 0; i < keys.length; i++) { if (clips.has(keys[i])) { gone += len[i]; continue; } const c = await getC(RUN + "-" + i); if (c && c.length) { clips.set(keys[i], c); early(keys[i]); gone += len[i]; } else todo.push(i); }
     for (let p = 0; p < PARTS; p++) partDone(p);
     if (todo.length) {
       st("Đang mở giọng đọc…"); stage = "model";
@@ -77,7 +86,7 @@ async function run(files) {
         await Promise.all(team.map(async w => {
           while (at < todo.length && !stop) {
             const i = todo[at++], k = keys[i];
-            try { const r = await w.ask({i, groups: list[k], letter: /^[\u1780-\u17A2][\u17B6-\u17C6]*$/.test(k)}), c = mp3(r.a, cfg.audio.sample_rate); await putC(RUN + "-" + i, c); clips.set(k, c); made += len[i]; gone += len[i]; tell(); partDone(part[i]); }
+            try { const r = await w.ask({i, groups: list[k], letter: /^[\u1780-\u17A2][\u17B6-\u17C6]*$/.test(k)}), c = mp3(r.a, cfg.audio.sample_rate); await loud(c, r.a, cfg.audio.sample_rate); await putC(RUN + "-" + i, c); clips.set(k, c); early(k); made += len[i]; gone += len[i]; tell(); partDone(part[i]); }
             catch (e) { stop = e; }
           }
         }));
@@ -97,11 +106,16 @@ function pack(p) {
   const all = new Uint8Array(o); let q = 0; for (const c of parts) { all.set(c, q); q += c.length; }
   return zip([["giong.mp3", all], ["giong.json", new TextEncoder().encode(JSON.stringify(idx))]]);
 }
+/* vài câu đầu tiên: cho nghe thử ngay trong lúc máy chạy */
+function early(k) {
+  const box = $("#early"); if (k.length < 12 || k.length > 45 || box.children.length > 2) return;
+  const b = document.createElement("button"); b.textContent = k; b.onclick = () => play(clips.get(k)); box.append(b); show("#c-early");
+}
 /* phần nào đủ câu thì hiện nút lưu ngay, các phần khác vẫn đọc tiếp */
 function partDone(p) {
   if ($("#p" + p)) return; let n = 0; for (let i = 0; i < keys.length; i++) if (part[i] === p) { const c = clips.get(keys[i]); if (!c) return; n += c.length; }
   const b = document.createElement("button"); b.id = "p" + p; b.textContent = "Lưu tệp " + (p + 1) + " (" + (n / 1e6).toFixed(1) + " MB)";
-  b.onclick = () => { const u = URL.createObjectURL(pack(p)), a = document.createElement("a"); a.href = u; a.download = "giong-bopha-b1-" + (p + 1) + ".zip"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  b.onclick = () => { const u = URL.createObjectURL(pack(p)), a = document.createElement("a"); a.href = u; a.download = "giong-bopha-b1-moi-" + (p + 1) + ".zip"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
   const box = $("#files"); box.insertBefore(b, [...box.children].find(x => x.id > b.id) || null);
   const sm = $("#samples"); let k = 0; keys.forEach((t, i) => { if (part[i] !== p || k > 2 || t.length < 20 || t.length > 45) return; k++; const s = document.createElement("button"); s.textContent = t; s.onclick = () => play(clips.get(t)); sm.append(s); });
   show("#c-end");
