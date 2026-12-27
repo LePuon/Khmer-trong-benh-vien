@@ -1,7 +1,11 @@
-<!DOCTYPE html><meta charset="utf-8"><title>Thử tải</title><meta name="robots" content="noindex"><pre id="o">Đang thử…</pre><script type="module">
+<!DOCTYPE html><meta charset="utf-8"><title>Thử tải</title><meta name="robots" content="noindex"><pre id="o" style="white-space:pre-wrap">Đang thử…</pre><script type="module">
 const o=document.querySelector("#o");o.textContent="";
-const t=async(n,u,opt)=>{const a=performance.now();let s="";try{const r=await fetch(u,opt);s=r.status+" "+r.type+" "+["content-type","content-length","content-encoding","content-range","cache-control","age","x-cache"].map(h=>h+"="+r.headers.get(h)).join(" ");let k=0;const d=r.body.getReader();try{for(;;){const x=await d.read();if(x.done)break;k+=x.value.length}s+=" | đủ "+k}catch(e){s+=" | đứt ở "+k+" "+e}}catch(e){s+=" lỗi "+e}o.textContent+=n+": "+s+" "+Math.round(performance.now()-a)+"ms\n"};
-const m="../giong.mp3";
-await t("mp3",m);await t("mp3 no-store",m+"?v=thu1",{cache:"no-store"});await t("mp3 range 0-1999999",m,{headers:{range:"bytes=0-1999999"},cache:"no-store"});await t("wasm",'ort-wasm-simd-threaded.wasm',{cache:"no-store"});await t("json","../giong.json",{cache:"no-store"});await t("data","../data.js",{cache:"no-store"});
-o.textContent+=JSON.stringify(await navigator.storage.estimate())+"\nXong";
+const t=async(n,f)=>{const a=performance.now();let s;try{s=await f()}catch(e){s="LỖI "+e}o.textContent+=n+": "+s+" "+Math.round(performance.now()-a)+"ms\n"};
+const m="../giong.mp3",g=()=>fetch(m,{cache:"no-store"});
+await t("blob 18MB",async()=>(await(await g()).blob()).size);
+await t("arrayBuffer 18MB",async()=>(await(await g()).arrayBuffer()).byteLength);
+await t("blob từ arrayBuffer rồi đọc lại",async()=>(await new Blob([await(await g()).arrayBuffer()]).arrayBuffer()).byteLength);
+for(const k of [2,4,6,8,10,12,15]) await t("blob "+k+"MB",async()=>(await(await fetch(m,{headers:{range:"bytes=0-"+(k*1e6-1)},cache:"no-store"})).blob()).size);
+await t("lưu cache từ arrayBuffer",async()=>{const b=await(await g()).arrayBuffer(),c=await caches.open("thu");await c.put("x",new Response(b));const r=await c.match("x"),n=(await r.arrayBuffer()).byteLength;await caches.delete("thu");return n});
+o.textContent+=navigator.userAgent.replace(/.*Chrome/,"Chrome")+"\nXong";
 </script>
