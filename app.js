@@ -137,7 +137,7 @@ function say(text) {
 function audioNote() {
   const el = $("#a-status"); if (!el) return;
   $("#a-pick").hidden = !(AU.idx && AU.v); $("#a-mode").value = S.settings.voice === "may" ? "may" : "kem";
-  if (AU.idx && !(S.settings.voice === "may" && AU.v)) { el.textContent = "Đang dùng giọng Khmer kèm sẵn trong trang."; return; }
+  if (AU.idx && !(S.settings.voice === "may" && AU.v)) { el.textContent = "Đang dùng giọng Khmer kèm sẵn cho các bài đến A2. " + (AU.v ? "Các bài B1 đọc bằng giọng Khmer của máy (" + AU.v.name + ")" + (AU.v.localService ? "." : ", cần có mạng lúc nghe.") : "Máy này chưa có giọng Khmer, nên các bài B1 hãy đọc theo phiên âm."); return; }
   el.textContent = AU.v ? "Máy có giọng Khmer (" + AU.v.name + ")." + (AU.v.localService ? "" : " Giọng này cần có mạng lúc nghe.") : "Máy này chưa có giọng đọc tiếng Khmer.";
 }
 /* Máy không có giọng Khmer: câu hỏi nghe đổi sang đọc phiên âm */
@@ -461,7 +461,7 @@ render.lessons = () => {
   const v = $("#v-lessons");
   if (!CURL) {
     const rs = readySet();
-    v.innerHTML = `<section class="band"><div class="wrap"><h2>Bài học</h2><p class="muted">Mỗi bài gồm hội thoại có âm thanh, từ vựng, ngữ pháp; sau mỗi phần có bài tập. Đạt từ 70% trung bình là hoàn thành bài.</p>${STAGES.map((g, k) => !CUR.some(c => c.st === k && rs.has(c.id)) ? "" : `<div class="stage"><h3>${esc(g.n)}: ${esc(g.t)} <span>${CUR.filter(c => c.st === k && rs.has(c.id)).length} bài</span></h3>${CUR.filter(c => c.st === k && rs.has(c.id)).map(c => lessonRow(c, rs)).join("")}</div>`).join("")}</div></section>`;
+    v.innerHTML = `<section class="band"><div class="wrap"><h2>Bài học</h2><p class="muted">Mỗi bài gồm hội thoại, từ vựng, ngữ pháp; sau mỗi phần có bài tập. Đạt từ 70% trung bình là hoàn thành bài.</p>${STAGES.map((g, k) => !CUR.some(c => c.st === k && rs.has(c.id)) ? "" : `<div class="stage"><h3>${esc(g.n)}: ${esc(g.t)} <span>${CUR.filter(c => c.st === k && rs.has(c.id)).length} bài</span></h3>${CUR.filter(c => c.st === k && rs.has(c.id)).map(c => lessonRow(c, rs)).join("")}</div>`).join("")}</div></section>`;
     return;
   }
   const L = CURL, r = S.lessons[L.id] || {p: {}}, p = L.parts[PART];

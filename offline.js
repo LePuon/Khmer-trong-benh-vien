@@ -18,13 +18,29 @@ addEventListener("appinstalled", () => { ask = null; $("#i-card").hidden = true;
 $("#i-btn").onclick = async () => { if (!ask) return; const a = ask; ask = null; a.prompt(); await a.userChoice.catch(() => {}); card(); };
 card();
 
+function newVersion() {
+  if ($("#new-v")) return;
+  const d = document.createElement("div"); d.id = "new-v"; d.setAttribute("role", "status");
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#111a3f;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.3)";
+  const t = document.createElement("span"); t.textContent = "Đã có bản mới.";
+  const b = document.createElement("button"); b.className = "blue"; b.textContent = "Mở bản mới"; b.onclick = () => location.reload();
+  d.append(t, b); document.body.append(d); sync("Đã có bản mới");
+}
+
 async function boot() {
   if (!("serviceWorker" in navigator)) { sync("Trình duyệt này không hỗ trợ dùng offline"); return; }
   navigator.serviceWorker.addEventListener("message", e => { if (e.data && "ready" in e.data) sync(e.data.ready ? "Đã dùng được offline" : "Chưa tải đủ để dùng offline"); });
   try {
     const had = !!navigator.serviceWorker.controller;
     if (had) navigator.serviceWorker.controller.postMessage("check");
-    navigator.serviceWorker.register("sw.js", {scope: "./", updateViaCache: "none"}).catch(() => { if (!had) sync("Chưa tải được để dùng offline"); });
+    /* đã có bản cũ: báo khi đang tải và khi bản mới sẵn sàng */
+    if (had) navigator.serviceWorker.addEventListener("controllerchange", newVersion);
+    navigator.serviceWorker.register("sw.js", {scope: "./", updateViaCache: "none"}).then(g => {
+      const watch = () => { const w = g.installing; if (!w) return; if (had) sync("Đang tải bản mới…"); w.addEventListener("statechange", () => { if (w.state === "redundant") sync(had ? "Đã dùng được offline" : "Chưa tải được để dùng offline"); }); };
+      watch(); g.addEventListener("updatefound", watch);
+      let last = Date.now();
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - last > 6e5) { last = Date.now(); g.update().catch(() => {}); } });
+    }).catch(() => { if (!had) sync("Chưa tải được để dùng offline"); });
     const reg = await navigator.serviceWorker.ready;
     if (reg.active) reg.active.postMessage("check");
   } catch (e) { sync("Chưa tải được để dùng offline"); }
