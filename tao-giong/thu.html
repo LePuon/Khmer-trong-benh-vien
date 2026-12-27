@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Thử tải</title><meta name="robots" content="noindex"><pre id="o">Đang thử…</pre><script type="module">
+const o=document.querySelector("#o");o.textContent="";
+const t=async(n,u,opt)=>{const a=performance.now();let s="";try{const r=await fetch(u,opt);s=r.status+" "+r.type+" "+["content-type","content-length","content-encoding","content-range","cache-control","age","x-cache"].map(h=>h+"="+r.headers.get(h)).join(" ");let k=0;const d=r.body.getReader();try{for(;;){const x=await d.read();if(x.done)break;k+=x.value.length}s+=" | đủ "+k}catch(e){s+=" | đứt ở "+k+" "+e}}catch(e){s+=" lỗi "+e}o.textContent+=n+": "+s+" "+Math.round(performance.now()-a)+"ms\n"};
+const m="../giong.mp3";
+await t("mp3",m);await t("mp3 no-store",m+"?v=thu1",{cache:"no-store"});await t("mp3 range 0-1999999",m,{headers:{range:"bytes=0-1999999"},cache:"no-store"});await t("wasm",'ort-wasm-simd-threaded.wasm',{cache:"no-store"});await t("json","../giong.json",{cache:"no-store"});await t("data","../data.js",{cache:"no-store"});
+o.textContent+=JSON.stringify(await navigator.storage.estimate())+"\nXong";
+</script>
